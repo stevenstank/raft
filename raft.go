@@ -977,7 +977,7 @@ func (r *raft) becomeLeader() {
 // unappliedPayloadSize returns the payload size of the log entries after the
 // applied index, to initialize the uncommitted log quota of a new leader. The
 // quota is released when entries are applied, so the whole unapplied tail is
-// counted. The scan stops once the size exceeds maxUncommittedSize, because a
+// counted. The scan stops once the size reaches maxUncommittedSize, because a
 // larger value refuses proposals all the same, and it is skipped when there is
 // no limit. On error it returns what it has counted so far: uncommittedSize may
 // underestimate the tail, but must never overestimate it.
@@ -995,7 +995,7 @@ func (r *raft) unappliedPayloadSize() entryPayloadSize {
 	pageSize := r.raftLog.maxApplyingEntsSize
 	if err := r.raftLog.scan(lo, hi, pageSize, func(ents []*pb.Entry) error {
 		size += payloadsSize(ents)
-		if size > r.maxUncommittedSize {
+		if size >= r.maxUncommittedSize {
 			return errBreak
 		}
 		return nil
